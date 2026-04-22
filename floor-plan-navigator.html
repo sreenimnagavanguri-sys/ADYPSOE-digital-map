@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADYPSOE — Floor Plan Navigator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --blue:#1a6fc4;
+  --blue-dark:#0e4a8a;
+  --blue-light:#e8f2fb;
+  --gold:#f5a623;
+  --green:#3d9b47;
+  --orange:#e07028;
+  --yellow:#d4a017;
+  --purple:#6d54b5;
+  --sage:#5a9e6f;
+  --bg:#f4f7fc;
+  --card:#ffffff;
+  --text:#1a1f2e;
+  --text-muted:#6b7794;
+  --border:#dde3ef;
+  --radius:10px;
+  --shadow:0 2px 12px rgba(26,47,80,0.09);
+}
+
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#0e3a6e 0%,#1a6fc4 60%,#2589e0 100%);
+  padding:18px 28px 14px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  box-shadow:0 2px 16px rgba(14,58,110,0.22);
+}
+.logo{
+  width:44px;height:44px;
+  background:#fff;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;
+  font-size:11px;font-weight:700;color:#1a6fc4;
+  flex-shrink:0;
+  letter-spacing:-0.5px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.18);
+}
+.header-text h1{
+  font-size:16px;font-weight:700;color:#fff;
+  letter-spacing:0.01em;line-height:1.2;
+}
+.header-text p{
+  font-size:11px;color:rgba(255,255,255,0.7);
+  font-weight:300;margin-top:1px;
+}
+.header-badge{
+  margin-left:auto;
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.25);
+  color:#fff;
+  font-size:10px;font-weight:600;
+  padding:4px 10px;border-radius:20px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  backdrop-filter:blur(4px);
+}
+
+/* MAIN LAYOUT */
+.main{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:0;
+  min-height:calc(100vh - 76px);
+}
+
+/* SIDEBAR */
+.sidebar{
+  background:#fff;
+  border-right:1.5px solid var(--border);
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  overflow-y:auto;
+}
+.sidebar-section-title{
+  font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--text-muted);
+  margin-bottom:8px;
+}
+
+/* SEARCH */
+.search-box{
+  position:relative;
+}
+.search-box input{
+  width:100%;
+  padding:9px 36px 9px 12px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  font-family:'Sora',sans-serif;
+  font-size:12.5px;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-box input:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(26,111,196,0.12);
+  background:#fff;
+}
+.search-icon{
+  position:absolute;right:11px;top:50%;
+  transform:translateY(-50%);
+  color:var(--text-muted);font-size:15px;
+  pointer-events:none;
+}
+.clear-btn{
+  margin-top:6px;
+  width:100%;
+  padding:7px;
+  font-size:11.5px;
+  font-family:'Sora',sans-serif;
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  background:transparent;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all .15s;
+}
+.clear-btn:hover{background:var(--bg);color:var(--text);}
+
+/* RESULTS */
+.results-panel{
+  display:none;
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  overflow-y:auto;
+  max-height:180px;
+  box-shadow:var(--shadow);
+}
+.result-item{
+  padding:9px 12px;
+  cursor:pointer;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+  transition:background .12s;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.result-item:last-child{border-bottom:none;}
+.result-item:hover{background:var(--blue-light);}
+.result-name{font-weight:600;color:var(--text);line-height:1.35;}
+.result-meta{display:flex;gap:5px;margin-top:3px;align-items:center;}
+.result-badge{
+  font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:4px;
+  text-transform:uppercase;letter-spacing:0.05em;
+}
+.result-floor-tag{
+  font-size:10px;color:var(--text-muted);
+}
+
+/* FLOOR TABS */
+.floor-tabs{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.ftab{
+  padding:9px 12px;
+  font-family:'Sora',sans-serif;
+  font-size:12.5px;font-weight:500;
+  border-radius:8px;
+  border:1.5px solid transparent;
+  background:transparent;
+  color:var(--text-muted);
+  cursor:pointer;
+  text-align:left;
+  transition:all .15s;
+  display:flex;align-items:center;gap:10px;
+}
+.ftab:hover{background:var(--blue-light);color:var(--blue);}
+.ftab.active{
+  background:var(--blue);
+  color:#fff;
+  border-color:var(--blue-dark);
+  box-shadow:0 2px 8px rgba(26,111,196,0.25);
+}
+.ftab-num{
+  width:22px;height:22px;
+  border-radius:6px;
+  background:rgba(255,255,255,0.2);
+  font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;
+  flex-shrink:0;
+}
+.ftab:not(.active) .ftab-num{background:var(--border);color:var(--text-muted);}
+
+/* INFO BAR */
+.info-bar{
+  display:none;
+  background:linear-gradient(135deg,#fff9e6,#fff);
+  border:1.5px solid var(--gold);
+  border-radius:var(--radius);
+  padding:10px 12px;
+  gap:8px;
+  align-items:flex-start;
+}
+.info-bar.show{display:flex;}
+.info-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.info-name{font-weight:700;font-size:13px;color:var(--text);line-height:1.3;}
+.info-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+/* LEGEND */
+.legend-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+}
+.legend-item{
+  display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);
+}
+.legend-dot{
+  width:11px;height:11px;border-radius:3px;flex-shrink:0;
+}
+
+/* CONTENT AREA */
+.content{
+  padding:20px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  background:var(--bg);
+}
+.plan-card{
+  background:#fff;
+  border-radius:14px;
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.plan-header{
+  background:linear-gradient(90deg,#f0f6ff,#fff);
+  border-bottom:1.5px solid var(--border);
+  padding:12px 18px;
+  display:flex;align-items:center;gap:10px;
+}
+.plan-floor-badge{
+  background:var(--blue);
+  color:#fff;
+  font-size:11px;font-weight:700;
+  padding:4px 12px;border-radius:20px;
+  letter-spacing:0.04em;
+}
+.plan-title{
+  font-size:13px;font-weight:600;color:var(--text);
+}
+.plan-subtitle{
+  font-size:11px;color:var(--text-muted);margin-top:1px;
+}
+.plan-body{
+  padding:16px;
+  overflow-x:auto;
+}
+#svg{display:block;}
+
+/* STATS BAR */
+.stats-bar{
+  display:flex;gap:12px;flex-wrap:wrap;
+}
+.stat-card{
+  flex:1;min-width:110px;
+  background:#fff;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.stat-icon{
+  font-size:22px;
+  width:38px;height:38px;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.stat-val{font-size:20px;font-weight:700;color:var(--text);line-height:1;}
+.stat-lbl{font-size:10px;color:var(--text-muted);margin-top:2px;font-weight:500;}
+
+/* NO RESULTS */
+.no-results{
+  padding:12px;
+  font-size:12px;
+  color:var(--text-muted);
+  text-align:center;
+}
+
+@media(max-width:768px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{
+    border-right:none;
+    border-bottom:1.5px solid var(--border);
+    padding:14px 14px;
+    gap:14px;
+  }
+  .floor-tabs{flex-direction:row;flex-wrap:wrap;}
+  .ftab{font-size:11px;padding:6px 10px;}
+  .ftab-num{display:none;}
+  .content{padding:14px;}
+  .stats-bar{display:none;}
+  .plan-body{padding:8px;}
+}
+    </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">ADYP<br>SOE</div>
+  <div class="header-text">
+    <h1>Ajeenkya DY Patil School of Engineering</h1>
+    <p>Interactive Floor Plan Navigator · Charoli, Pune</p>
+  </div>
+  <div class="header-badge">6 Floors</div>
+</div>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <!-- Search -->
+    <div>
+      <div class="sidebar-section-title">🔍 Search Room</div>
+      <div class="search-box">
+        <input type="text" id="search" placeholder="Room name or number…" oninput="onSearch(this.value)" autocomplete="off"/>
+        <span class="search-icon">⌕</span>
+      </div>
+      <button class="clear-btn" onclick="clearSearch()">✕ Clear Selection</button>
+      <div class="results-panel" id="results"></div>
+    </div>
+
+    <!-- Info Bar -->
+    <div class="info-bar" id="info-bar">
+      <div class="info-icon">📍</div>
+      <div>
+        <div class="info-name" id="info-name"></div>
+        <div class="info-sub" id="info-sub"></div>
+      </div>
+    </div>
+
+    <!-- Floor Tabs -->
+    <div>
+      <div class="sidebar-section-title">🏢 Floors</div>
+      <div class="floor-tabs" id="tabs"></div>
+    </div>
+
+    <!-- Legend -->
+    <div>
+      <div class="sidebar-section-title">🗺 Legend</div>
+      <div class="legend-grid">
+        <div class="legend-item"><div class="legend-dot" style="background:#5b9bd5"></div>Lab / Class</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#70ad47"></div>Library</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ed7d31"></div>Admin / Office</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffc000"></div>Utilities</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9e86c8"></div>Seminar Hall</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a9d18e"></div>Lift / Entry</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- Stats -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e8f2fb">🏛️</div>
+        <div><div class="stat-val">6</div><div class="stat-lbl">Total Floors</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eef7ee">🔬</div>
+        <div><div class="stat-val" id="stat-labs">—</div><div class="stat-lbl">Labs & Classrooms</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef6e4">🏢</div>
+        <div><div class="stat-val" id="stat-offices">—</div><div class="stat-lbl">Admin Offices</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f5f0ff">🎓</div>
+        <div><div class="stat-val" id="stat-special">—</div><div class="stat-lbl">Special Rooms</div></div>
+      </div>
+    </div>
+
+    <!-- Plan Card -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div>
+          <div class="plan-floor-badge" id="floor-badge">Ground Floor</div>
+        </div>
+        <div style="margin-left:10px">
+          <div class="plan-title">Floor Plan Map</div>
+          <div class="plan-subtitle">Click any room to highlight and navigate</div>
+        </div>
+      </div>
+      <div class="plan-body">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const C={lab:"#5b9bd5",lib:"#70ad47",admin:"#ed7d31",util:"#ffc000",special:"#9e86c8",lift:"#a9d18e"};
+const TC={lab:"#0c3563",lib:"#1a3a0a",admin:"#4a1d06",util:"#4a3600",special:"#2e1f5e",lift:"#1a3a0a"};
+const HL="#FFD700";
+
+const floors=[
+{label:"Ground",short:"G",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:2,h:1,n:"Chemistry Lab room no.013",t:"lab"},
+  {x:2,y:0,w:2,h:1,n:"Environmental Lab room no.015",t:"lab"},
+  {x:4,y:0,w:1,h:1,n:"L.Toilet Gents",t:"util"},
+  {x:5,y:0,w:2,h:1,n:"Registrar Office",t:"admin"},
+  {x:7,y:0,w:3,h:1,n:"Administrative Office room no.021",t:"admin"},
+  {x:10,y:0,w:1,h:1,n:"Director Office room no.019",t:"admin"},
+  {x:11,y:0,w:1,h:1,n:"LIFT",t:"lift"},
+  {x:12,y:0,w:3,h:1,n:"Fluid Mechanics Lab room no.023",t:"lab"},
+  {x:15,y:0,w:2,h:1,n:"Transportation Lab",t:"lab"},
+  {x:17,y:0,w:3,h:1,n:"Applied Thermodynamics Lab room no.029",t:"lab"},
+  {x:19,y:2,w:1,h:1,n:"Computer Centre & Language Lab room no.030",t:"lab"},
+  {x:0,y:2,w:1,h:1,n:"DUCT",t:"util"},
+  {x:1,y:2,w:2,h:1,n:"Surveying Lab room no.014",t:"lab"},
+  {x:3,y:2,w:2,h:1,n:"Conference Room room no.018",t:"admin"},
+  {x:5,y:2,w:1,h:1,n:"Secretary Room room no.017",t:"admin"},
+  {x:6,y:2,w:2,h:1,n:"Principal Office room no.019",t:"admin"},
+  {x:8,y:2,w:2,h:1,n:"ENTRANCE",t:"lift"},
+  {x:10,y:2,w:2,h:1,n:"HOD Cabin room no.022",t:"admin"},
+  {x:12,y:2,w:2,h:1,n:"Geology Lab room no.024",t:"lab"},
+  {x:14,y:2,w:1,h:1,n:"Geotechnical Lab room no.025",t:"lab"},
+  {x:15,y:2,w:2,h:1,n:"Training & Placement room no.027",t:"admin"},
+  {x:17,y:2,w:2,h:1,n:"CAD Center room no.030",t:"lab"},
+  {x:20,y:0,w:2,h:2,n:"NABL TES Lab room no.031 & 032",t:"lab"},
+]},
+{label:"1st Floor",short:"1",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:4,h:2,n:"Central Library room no.120",t:"lib"},
+  {x:4,y:0,w:3,h:1,n:"CAD CAM Laboratory room no.122A",t:"lab"},
+  {x:7,y:0,w:2,h:1,n:"Server Room room no.124",t:"admin"},
+  {x:10,y:0,w:1,h:1,n:"HOD Mechanical Cabin",t:"admin"},
+  {x:9,y:0,w:1,h:1,n:"LIFT",t:"lift"},
+  {x:11,y:0,w:3,h:1,n:"RAC Laboratory room no.128",t:"lab"},
+  {x:14,y:0,w:1,h:1,n:"TOILET",t:"util"},
+  {x:15,y:0,w:3,h:1,n:"DOM Laboratory",t:"lab"},
+  {x:18,y:0,w:2,h:1,n:"TOM Laboratory room no.134",t:"lab"},
+  {x:20,y:0,w:2,h:1,n:"Skill Development Lab room no.135",t:"lab"},
+  {x:4,y:2,w:3,h:1,n:"Reading Room",t:"lib"},
+  {x:7,y:2,w:3,h:1,n:"Metallurgy Lab room no.125",t:"lab"},
+  {x:10,y:2,w:4,h:1,n:"Mechatronics Lab room no.127",t:"lab"},
+  {x:14,y:2,w:2,h:1,n:"Exam Control Room",t:"admin"},
+  {x:16,y:2,w:3,h:1,n:"HT Laboratory room no.130",t:"lab"},
+  {x:19,y:2,w:3,h:1,n:"DUCT / Expansion",t:"util"},
+]},
+{label:"2nd Floor",short:"2",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:1,y:0,w:3,h:1,n:"Basic Electronics Lab room no.222",t:"lab"},
+  {x:4,y:0,w:3,h:1,n:"Basic Electrical Lab room no.225",t:"lab"},
+  {x:7,y:0,w:2,h:1,n:"IQAC Room room no.228",t:"admin"},
+  {x:9,y:0,w:1,h:1,n:"LIFT / Stair",t:"lift"},
+  {x:10,y:0,w:2,h:1,n:"HOD E&TC Cabin room no.230",t:"admin"},
+  {x:12,y:0,w:3,h:1,n:"Class Room room no.232",t:"lab"},
+  {x:15,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:16,y:0,w:3,h:1,n:"Project Laboratory room no.240",t:"lab"},
+  {x:19,y:0,w:3,h:1,n:"Seminar Hall room no.242",t:"special"},
+  {x:0,y:2,w:3,h:1,n:"Electronic Devices & Circuits Lab room no.220",t:"lab"},
+  {x:3,y:2,w:3,h:1,n:"Digital & Embedded Systems Lab room no.223",t:"lab"},
+  {x:6,y:2,w:3,h:1,n:"Class Room room no.234",t:"lab"},
+  {x:9,y:2,w:3,h:1,n:"Communication Lab-I room no.236",t:"lab"},
+  {x:12,y:2,w:3,h:1,n:"Communication Lab-II room no.231",t:"lab"},
+  {x:15,y:2,w:3,h:1,n:"Signal Processing Lab room no.237",t:"lab"},
+  {x:18,y:2,w:2,h:1,n:"Laboratory",t:"lab"},
+  {x:20,y:2,w:2,h:1,n:"Tutorial Room room no.245",t:"lab"},
+]},
+{label:"3rd Floor",short:"3",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:1,y:0,w:3,h:1,n:"Tutorial Room no.323",t:"lab"},
+  {x:4,y:0,w:4,h:1,n:"Class Room 326",t:"lab"},
+  {x:8,y:0,w:3,h:1,n:"Class Room 329",t:"lab"},
+  {x:11,y:0,w:1,h:1,n:"LIFT",t:"lift"},
+  {x:12,y:0,w:3,h:1,n:"HOD Computer Cabin room no.332",t:"admin"},
+  {x:15,y:0,w:3,h:1,n:"Class Room 334",t:"lab"},
+  {x:18,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:19,y:0,w:3,h:1,n:"AI Laboratory room no.328",t:"lab"},
+  {x:0,y:2,w:2,h:1,n:"Project Laboratory room no.321",t:"lab"},
+  {x:2,y:2,w:3,h:1,n:"Programming & Data Structure Lab room no.325",t:"lab"},
+  {x:5,y:2,w:3,h:1,n:"Hardware & Networking Lab room no.327",t:"lab"},
+  {x:8,y:2,w:3,h:1,n:"Computer Graphics Lab room no.330",t:"lab"},
+  {x:11,y:2,w:3,h:1,n:"Software Device Tools Lab room no.331",t:"lab"},
+  {x:14,y:2,w:3,h:1,n:"Computer Laboratory room no.338",t:"lab"},
+  {x:17,y:2,w:5,h:1,n:"Software Lab (AI & DS) room no.342",t:"lab"},
+]},
+{label:"4th Floor",short:"4",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:1,y:0,w:3,h:1,n:"Class Room 421",t:"lab"},
+  {x:4,y:0,w:3,h:1,n:"Class Room 426",t:"lab"},
+  {x:7,y:0,w:3,h:1,n:"Class Room 427",t:"lab"},
+  {x:10,y:0,w:1,h:1,n:"LIFT",t:"lift"},
+  {x:11,y:0,w:3,h:1,n:"HOD Engineering Sciences Cabin",t:"admin"},
+  {x:14,y:0,w:3,h:1,n:"Class Room 431",t:"lab"},
+  {x:17,y:0,w:1,h:1,n:"G.Toilet",t:"util"},
+  {x:18,y:0,w:4,h:1,n:"Physics Laboratory room no.434",t:"lab"},
+  {x:0,y:2,w:3,h:1,n:"Class Room 422",t:"lab"},
+  {x:3,y:2,w:3,h:1,n:"Class Room 423",t:"lab"},
+  {x:6,y:2,w:3,h:1,n:"Class Room 425",t:"lab"},
+  {x:9,y:2,w:3,h:1,n:"Class Room 428",t:"lab"},
+  {x:12,y:2,w:3,h:1,n:"Class Room 430",t:"lab"},
+  {x:15,y:2,w:3,h:1,n:"Class Room 432",t:"lab"},
+  {x:18,y:2,w:4,h:1,n:"Class Room 435",t:"lab"},
+]},
+{label:"5th Floor",short:"5",cols:22,rows:3,rooms:[
+  {x:0,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:1,y:0,w:3,h:1,n:"Class Room 521",t:"lab"},
+  {x:4,y:0,w:3,h:1,n:"Class Room 523",t:"lab"},
+  {x:7,y:0,w:3,h:1,n:"Class Room 527",t:"lab"},
+  {x:10,y:0,w:1,h:1,n:"LIFT",t:"lift"},
+  {x:11,y:0,w:3,h:1,n:"HOD Cabin (Polytechnic Coord.)",t:"admin"},
+  {x:14,y:0,w:3,h:1,n:"Class Room 531",t:"lab"},
+  {x:17,y:0,w:1,h:1,n:"L.Toilet",t:"util"},
+  {x:18,y:0,w:4,h:1,n:"Class Room 534",t:"lab"},
+  {x:0,y:2,w:3,h:1,n:"Class Room 520",t:"lab"},
+  {x:3,y:2,w:3,h:1,n:"Class Room 522",t:"lab"},
+  {x:6,y:2,w:3,h:1,n:"Class Room 524",t:"lab"},
+  {x:9,y:2,w:3,h:1,n:"Class Room 526",t:"lab"},
+  {x:12,y:2,w:3,h:1,n:"Class Room 528",t:"lab"},
+  {x:15,y:2,w:3,h:1,n:"Class Room 530",t:"lab"},
+  {x:18,y:2,w:4,h:1,n:"Class Room 532",t:"lab"},
+]},
+];
+
+// Compute stats
+let labCount=0,adminCount=0,specialCount=0;
+floors.forEach(f=>f.rooms.forEach(r=>{
+  if(r.t==='lab'||r.t==='lib')labCount++;
+  if(r.t==='admin')adminCount++;
+  if(r.t==='special')specialCount++;
+}));
+document.getElementById('stat-labs').textContent=labCount;
+document.getElementById('stat-offices').textContent=adminCount;
+document.getElementById('stat-special').textContent=specialCount;
+
+const getDims = () => {
+  const planBody = document.querySelector('.plan-body');
+  const maxW = planBody ? planBody.clientWidth - 32 : 800;
+  const w = Math.min(900, Math.max(320, maxW));
+  return { w, cell: w / 22 };
+};
+
+let dims = getDims();
+let SVG_W = dims.w, CELL = dims.cell;
+let SVG_H, PAD_X=0, PAD_Y=32;
+let current=0, highlighted=null;
+
+function buildSVG(floorIdx, highlightRoom){
+  const f = floors[floorIdx];
+  dims = getDims();
+  SVG_W = dims.w; CELL = dims.cell;
+  SVG_H = CELL * 3 + PAD_Y + 12;
+
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.getElementById("svg");
+  svg.setAttribute("viewBox",`0 0 ${SVG_W} ${SVG_H}`);
+  svg.setAttribute("width","100%");
+  svg.setAttribute("height",SVG_H);
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+
+  // Background
+  const bg=document.createElementNS(ns,"rect");
+  bg.setAttribute("x",0);bg.setAttribute("y",0);
+  bg.setAttribute("width",SVG_W);bg.setAttribute("height",SVG_H);
+  bg.setAttribute("fill","#f8fafc");svg.appendChild(bg);
+
+  // Corridor strip (y=1 row — between rows)
+  const corr=document.createElementNS(ns,"rect");
+  corr.setAttribute("x",PAD_X);corr.setAttribute("y",PAD_Y+CELL);
+  corr.setAttribute("width",f.cols*CELL);corr.setAttribute("height",CELL);
+  corr.setAttribute("fill","#e8edf5");svg.appendChild(corr);
+
+  // Corridor label
+  const clbl=document.createElementNS(ns,"text");
+  clbl.setAttribute("x",PAD_X+f.cols*CELL/2);clbl.setAttribute("y",PAD_Y+CELL+CELL/2+4);
+  clbl.setAttribute("text-anchor","middle");clbl.setAttribute("font-size","10");
+  clbl.setAttribute("fill","#a0abc0");clbl.setAttribute("font-family","Sora,sans-serif");
+  clbl.setAttribute("font-weight","500");clbl.setAttribute("letter-spacing","0.06em");
+  clbl.textContent="— CORRIDOR —";svg.appendChild(clbl);
+
+  // Title bar
+  const titleRect=document.createElementNS(ns,"rect");
+  titleRect.setAttribute("x",0);titleRect.setAttribute("y",0);
+  titleRect.setAttribute("width",SVG_W);titleRect.setAttribute("height",PAD_Y);
+  titleRect.setAttribute("fill","#1a6fc4");svg.appendChild(titleRect);
+
+  const title=document.createElementNS(ns,"text");
+  title.setAttribute("x",SVG_W/2);title.setAttribute("y",20);
+  title.setAttribute("text-anchor","middle");title.setAttribute("font-size","12");
+  title.setAttribute("font-weight","600");title.setAttribute("fill","#fff");
+  title.setAttribute("font-family","Sora,sans-serif");
+  title.textContent=f.label+" Floor — Room Layout";
+  svg.appendChild(title);
+
+  let liftX=null, liftY=null;
+
+  f.rooms.forEach((r,i)=>{
+    const rx=PAD_X+r.x*CELL, ry=PAD_Y+r.y*CELL;
+    const rw=r.w*CELL, rh=r.h*CELL;
+    const isHL=highlightRoom!==null && highlightRoom!==undefined && i===highlightRoom;
+    const col=isHL?HL:(C[r.t]||"#ccc");
+    const tc=isHL?"#3d2000":TC[r.t]||"#111";
+
+    if(r.t==='lift'&&liftX===null){liftX=rx+rw/2;liftY=ry+rh/2;}
+
+    const rect=document.createElementNS(ns,"rect");
+    rect.setAttribute("x",rx+1.5);rect.setAttribute("y",ry+1.5);
+    rect.setAttribute("width",rw-3);rect.setAttribute("height",rh-3);
+    rect.setAttribute("fill",col);rect.setAttribute("rx","4");
+    if(isHL){rect.setAttribute("stroke","#FF8C00");rect.setAttribute("stroke-width","2.5");}
+    rect.style.cursor="pointer";
+    rect.addEventListener("mouseenter",function(){
+      if(!isHL)this.setAttribute("fill",lighten(col));
+      showTooltip(r.n, f.label, r.t, rx+rw/2, ry);
+    });
+    rect.addEventListener("mouseleave",function(){
+      if(!isHL)this.setAttribute("fill",col);
+      hideTooltip();
+    });
+    rect.onclick=()=>goToRoom({floor:floorIdx,room:i,name:r.n,floorLabel:f.label,type:r.t});
+    svg.appendChild(rect);
+
+    // Border
+    const border=document.createElementNS(ns,"rect");
+    border.setAttribute("x",rx+0.5);border.setAttribute("y",ry+0.5);
+    border.setAttribute("width",rw-1);border.setAttribute("height",rh-1);
+    border.setAttribute("fill","none");border.setAttribute("stroke","rgba(255,255,255,0.5)");
+    border.setAttribute("stroke-width","1");border.setAttribute("rx","4");
+    svg.appendChild(border);
+
+    // Label
+    if(r.n){
+      const disp=r.n.replace(/\n/g," ");
+      const words=disp.split(" ");
+      let l1=words[0],l2="";
+      for(let w=1;w<words.length;w++){
+        if((l1+" "+words[w]).length<=Math.floor(rw/5.5))l1+=" "+words[w];
+        else{l2=words.slice(w).join(" ");break;}
+      }
+      const lines=l2?[l1,l2]:[l1];
+      const fs=Math.min(10,Math.max(7,(rw-6)/(Math.max(...lines.map(l=>l.length))*0.62)));
+      const lh=fs+2;
+      const totalH=lines.length*lh;
+      lines.forEach((line,idx)=>{
+        const t=document.createElementNS(ns,"text");
+        t.setAttribute("x",rx+rw/2);
+        t.setAttribute("y",ry+rh/2-totalH/2+lh*(idx+0.8));
+        t.setAttribute("text-anchor","middle");
+        t.setAttribute("font-size",fs);
+        t.setAttribute("font-weight","600");
+        t.setAttribute("fill",tc);
+        t.setAttribute("font-family","Sora,sans-serif");
+        t.textContent=line;
+        t.style.pointerEvents="none";
+        svg.appendChild(t);
+      });
+    }
+
+    if(isHL){
+      const pulse=document.createElementNS(ns,"rect");
+      pulse.setAttribute("x",rx-3);pulse.setAttribute("y",ry-3);
+      pulse.setAttribute("width",rw+6);pulse.setAttribute("height",rh+6);
+      pulse.setAttribute("fill","none");pulse.setAttribute("stroke","#FF8C00");
+      pulse.setAttribute("stroke-width","2");pulse.setAttribute("rx","6");
+      pulse.setAttribute("stroke-dasharray","5 3");
+      svg.appendChild(pulse);
+    }
+  });
+
+  // Direction line from lift to highlighted room
+  if(highlightRoom!==null&&liftX!==null){
+    const hlRoom=f.rooms[highlightRoom];
+    if(hlRoom){
+      const hlRx=PAD_X+hlRoom.x*CELL;
+      const hlRy=PAD_Y+hlRoom.y*CELL;
+      const hlCX=hlRx+hlRoom.w*CELL/2;
+      const hlCY=hlRy+hlRoom.h*CELL/2;
+      if(!(Math.abs(hlCX-liftX)<2&&Math.abs(hlCY-liftY)<2)){
+        const line=document.createElementNS(ns,"line");
+        line.setAttribute("x1",liftX);line.setAttribute("y1",liftY);
+        line.setAttribute("x2",hlCX);line.setAttribute("y2",hlCY);
+        line.setAttribute("stroke","#e53e3e");line.setAttribute("stroke-width","1.8");
+        line.setAttribute("stroke-dasharray","5,4");line.setAttribute("opacity","0.7");
+        svg.appendChild(line);
+        // Arrow dot
+        const dot=document.createElementNS(ns,"circle");
+        dot.setAttribute("cx",hlCX);dot.setAttribute("cy",hlCY);dot.setAttribute("r","4");
+        dot.setAttribute("fill","#e53e3e");dot.setAttribute("opacity","0.8");
+        svg.appendChild(dot);
+      }
+    }
+  }
+
+  // Outer border
+  const outer=document.createElementNS(ns,"rect");
+  outer.setAttribute("x",PAD_X+0.5);outer.setAttribute("y",PAD_Y+0.5);
+  outer.setAttribute("width",f.cols*CELL-1);outer.setAttribute("height",f.rows*CELL-1);
+  outer.setAttribute("fill","none");outer.setAttribute("stroke","#2563a8");outer.setAttribute("stroke-width","1.5");
+  svg.appendChild(outer);
+
+  // Tooltip group
+  const ttg=document.createElementNS(ns,"g");
+  ttg.setAttribute("id","tooltip-g");ttg.setAttribute("display","none");
+  const ttr=document.createElementNS(ns,"rect");
+  ttr.setAttribute("id","tooltip-rect");ttr.setAttribute("rx","5");
+  ttr.setAttribute("fill","#1a1f2e");ttr.setAttribute("opacity","0.92");
+  const ttt=document.createElementNS(ns,"text");
+  ttt.setAttribute("id","tooltip-text");ttt.setAttribute("fill","#fff");
+  ttt.setAttribute("font-size","10");ttt.setAttribute("font-family","Sora,sans-serif");
+  ttg.appendChild(ttr);ttg.appendChild(ttt);
+  svg.appendChild(ttg);
+}
+
+function lighten(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const lr=Math.min(255,r+30),lg=Math.min(255,g+30),lb=Math.min(255,b+30);
+  return '#'+[lr,lg,lb].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+function showTooltip(name,floor,type,x,y){
+  const ttg=document.getElementById("tooltip-g");
+  const ttr=document.getElementById("tooltip-rect");
+  const ttt=document.getElementById("tooltip-text");
+  if(!ttg)return;
+  const label={lab:"Lab/Class",lib:"Library",admin:"Office",util:"Utility",special:"Seminar",lift:"Entry/Lift"}[type]||type;
+  ttt.textContent=name+" · "+floor;
+  ttt.setAttribute("x",x);ttt.setAttribute("y",y-12);ttt.setAttribute("text-anchor","middle");
+  const tw=name.length*5.5+label.length*5.5+20;
+  ttr.setAttribute("x",x-tw/2);ttr.setAttribute("y",y-26);
+  ttr.setAttribute("width",tw);ttr.setAttribute("height",16);
+  ttg.setAttribute("display","block");
+}
+function hideTooltip(){
+  const ttg=document.getElementById("tooltip-g");
+  if(ttg)ttg.setAttribute("display","none");
+}
+
+function buildTabs(){
+  const tabsEl=document.getElementById("tabs");
+  floors.forEach((f,i)=>{
+    const b=document.createElement("button");
+    b.className="ftab"+(i===0?" active":"");
+    b.innerHTML=`<span class="ftab-num">${f.short}</span>${f.label}`;
+    b.onclick=()=>{
+      document.querySelectorAll(".ftab").forEach(t=>t.classList.remove("active"));
+      b.classList.add("active");
+      current=i;highlighted=null;
+      buildSVG(i,null);hideInfo();
+      document.getElementById("floor-badge").textContent=f.label+" Floor";
+    };
+    tabsEl.appendChild(b);
+  });
+}
+
+function setActiveTab(idx){
+  document.querySelectorAll(".ftab").forEach((t,i)=>t.classList.toggle("active",i===idx));
+  document.getElementById("floor-badge").textContent=floors[idx].label+" Floor";
+}
+
+function onSearch(val){
+  const q=val.trim().toLowerCase();
+  const panel=document.getElementById("results");
+  if(!q){panel.style.display="none";return;}
+  const matches=[];
+  floors.forEach((f,fi)=>f.rooms.forEach((r,ri)=>{
+    if(r.n.toLowerCase().includes(q))matches.push({floor:fi,room:ri,name:r.n,floorLabel:f.label,type:r.t});
+  }));
+  if(matches.length===0){
+    panel.style.display="block";
+    panel.innerHTML=`<div class="no-results">No rooms found for "<strong>${val}</strong>"</div>`;
+    return;
+  }
+  panel.style.display="block";
+  panel.innerHTML="";
+  matches.slice(0,20).forEach(m=>{
+    const div=document.createElement("div");
+    div.className="result-item";
+    const bg={lab:"#5b9bd5",lib:"#70ad47",admin:"#ed7d31",util:"#ffc000",special:"#9e86c8",lift:"#a9d18e"}[m.type]||"#ccc";
+    const tc=TC[m.type]||"#111";
+    const lbl={lab:"Lab/Class",lib:"Library",admin:"Office",util:"Utility",special:"Seminar",lift:"Entry/Lift"}[m.type]||"";
+    div.innerHTML=`<div style="flex:1"><div class="result-name">${m.name}</div><div class="result-meta"><span class="result-badge" style="background:${bg};color:${tc}">${lbl}</span><span class="result-floor-tag">${m.floorLabel}</span></div></div>`;
+    div.onclick=()=>goToRoom(m);
+    panel.appendChild(div);
+  });
+}
+
+function goToRoom(m){
+  document.getElementById("results").style.display="none";
+  current=m.floor;highlighted=m.room;
+  setActiveTab(m.floor);
+  buildSVG(m.floor,m.room);
+  const infoBar=document.getElementById("info-bar");
+  const typeLabel={lab:"Lab / Classroom",lib:"Library / Reading",admin:"Admin / Office",util:"Utilities",special:"Seminar Hall",lift:"Entrance / Lift"}[m.type]||m.type;
+  infoBar.classList.add("show");
+  document.getElementById("info-name").textContent=m.name;
+  document.getElementById("info-sub").textContent=m.floorLabel+" · "+typeLabel;
+}
+
+function hideInfo(){
+  document.getElementById("info-bar").classList.remove("show");
+}
+
+function clearSearch(){
+  document.getElementById("search").value="";
+  document.getElementById("results").style.display="none";
+  highlighted=null;
+  buildSVG(current,null);
+  hideInfo();
+}
+
+buildTabs();
+buildSVG(0,null);
+
+window.addEventListener('resize',()=>{
+  setTimeout(()=>buildSVG(current,highlighted),50);
+});
+</script>
+</body>
+</html>
